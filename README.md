@@ -33,7 +33,7 @@ This library represents the beginning of a new path for Twilio SendGrid. We want
 
 ## Prerequisites
 
-- Java 8 or 11
+- Java 8, 11, 17, 21 or 25
 - The Twilio SendGrid service, starting at the [free level](https://sendgrid.com/free?source=sendgrid-java) to send up to 40,000 emails for the first 30 days, then send 100 emails/day free forever or check out [our pricing](https://sendgrid.com/pricing?source=sendgrid-java).
 
 ## Setup Environment Variables
