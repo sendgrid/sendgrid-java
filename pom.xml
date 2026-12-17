@@ -16,6 +16,13 @@
   </licenses>
   <properties>
     <jackson.version>2.14.0</jackson.version>
+    <mockito.version>5.24.0</mockito.version>
+    <byte-buddy.version>1.18.17</byte-buddy.version>
+    <spotbugs.plugin.version>4.10.5.0</spotbugs.plugin.version>
+    <spotbugs.version>4.10.5</spotbugs.version>
+    <surefire.version>3.5.2</surefire.version>
+    <javadoc.plugin.version>3.12.0</javadoc.plugin.version>
+    <surefire.agentArgLine></surefire.agentArgLine>
   </properties>
   <scm>
     <url>https://github.com/sendgrid/sendgrid-java</url>
@@ -59,7 +66,7 @@
           <plugin>
             <groupId>org.apache.maven.plugins</groupId>
             <artifactId>maven-javadoc-plugin</artifactId>
-            <version>2.10.4</version>
+            <version>${javadoc.plugin.version}</version>
             <executions>
               <execution>
                 <id>attach-javadocs</id>
@@ -123,6 +130,28 @@
         </plugins>
       </build>
     </profile>
+    <profile>
+      <id>jdk8</id>
+      <activation>
+        <jdk>1.8</jdk>
+      </activation>
+      <properties>
+        <!-- Mockito 5 and SpotBugs 4.9+ need Java 11+ to run; use the last Java 8 compatible lines -->
+        <mockito.version>4.11.0</mockito.version>
+        <spotbugs.plugin.version>4.8.6.6</spotbugs.plugin.version>
+        <spotbugs.version>4.8.6</spotbugs.version>
+      </properties>
+    </profile>
+    <profile>
+      <id>jdk21+</id>
+      <activation>
+        <jdk>[21,)</jdk>
+      </activation>
+      <properties>
+        <!-- Mockito's inline mock maker attaches an agent at runtime; JDK 21+ warns and future JDKs will block it -->
+        <surefire.agentArgLine>-XX:+EnableDynamicAgentLoading</surefire.agentArgLine>
+      </properties>
+    </profile>
   </profiles>
   <build>
     <resources>
@@ -137,7 +166,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-compiler-plugin</artifactId>
-        <version>3.8.1</version>
+        <version>3.13.0</version>
         <configuration>
           <source>1.8</source>
           <target>1.8</target>
@@ -171,7 +200,7 @@
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-javadoc-plugin</artifactId>
-        <version>2.9.1</version>
+        <version>${javadoc.plugin.version}</version>
         <executions>
           <execution>
             <id>attach-javadocs</id>
@@ -232,14 +261,22 @@
       <plugin>
         <groupId>com.github.spotbugs</groupId>
         <artifactId>spotbugs-maven-plugin</artifactId>
-        <version>4.0.4</version>
+        <version>${spotbugs.plugin.version}</version>
         <dependencies>
           <dependency>
             <groupId>com.github.spotbugs</groupId>
             <artifactId>spotbugs</artifactId>
-            <version>4.0.4</version>
+            <version>${spotbugs.version}</version>
           </dependency>
         </dependencies>
+      </plugin>
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>${surefire.version}</version>
+        <configuration>
+          <argLine>${surefire.agentArgLine}</argLine>
+        </configuration>
       </plugin>
     </plugins>
   </build>
@@ -252,6 +289,21 @@
     </developer>
   </developers>
   <packaging>jar</packaging>
+  <dependencyManagement>
+    <dependencies>
+      <!-- Pin Byte Buddy so Mockito can mock on the newest JDKs (25+) -->
+      <dependency>
+        <groupId>net.bytebuddy</groupId>
+        <artifactId>byte-buddy</artifactId>
+        <version>${byte-buddy.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>net.bytebuddy</groupId>
+        <artifactId>byte-buddy-agent</artifactId>
+        <version>${byte-buddy.version}</version>
+      </dependency>
+    </dependencies>
+  </dependencyManagement>
   <dependencies>
     <dependency>
       <groupId>com.sendgrid</groupId>
@@ -282,7 +334,7 @@
     <dependency>
       <groupId>org.mockito</groupId>
       <artifactId>mockito-core</artifactId>
-      <version>2.28.2</version>
+      <version>${mockito.version}</version>
       <scope>test</scope>
     </dependency>
     <dependency>
